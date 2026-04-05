@@ -7,6 +7,12 @@ describe("resolveTheme", () => {
     expect(resolveTheme("dash", "light")).toBe("dash-light");
   });
 
+  it("resolves matrix theme regardless of mode", () => {
+    expect(resolveTheme("matrix", "dark")).toBe("matrix");
+    expect(resolveTheme("matrix", "light")).toBe("matrix");
+    expect(resolveTheme("matrix", "system")).toBe("matrix");
+  });
+
   it("uses system preference when mode is system", () => {
     vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
     expect(resolveTheme("knot", "system")).toBe("openknot-light");

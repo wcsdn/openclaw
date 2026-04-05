@@ -102,7 +102,8 @@ export function resolveCompatibilityHostVersion(
 
 // Single source of truth for the current OpenClaw version.
 export const VERSION = resolveBinaryVersion({
-  moduleUrl: typeof import.meta !== 'undefined' ? import.meta.url : '',
+  moduleUrl: '',
   injectedVersion: typeof __OPENCLAW_VERSION__ === "string" ? __OPENCLAW_VERSION__ : undefined,
   bundledVersion: typeof process !== 'undefined' ? process.env?.OPENCLAW_BUNDLED_VERSION : undefined,
+  fallback: '2026.4.2',
 });

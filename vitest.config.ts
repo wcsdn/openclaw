@@ -82,6 +82,7 @@ export default defineConfig({
       "test/**/*.test.ts",
       "ui/src/ui/app-chat.test.ts",
       "ui/src/ui/chat/**/*.test.ts",
+      "ui/src/ui/theme.test.ts",
       "ui/src/ui/views/agents-utils.test.ts",
       "ui/src/ui/views/channels.test.ts",
       "ui/src/ui/views/chat.test.ts",
