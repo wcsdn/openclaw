@@ -23,6 +23,10 @@ export default defineConfig(() => {
   const base = envBase ? normalizeBase(envBase) : "./";
   return {
     base,
+    define: {
+      __OPENCLAW_VERSION__: JSON.stringify("2026.4.2"),
+      "process.env.OPENCLAW_BUNDLED_VERSION": JSON.stringify("2026.4.2"),
+    },
     publicDir: path.resolve(here, "public"),
     optimizeDeps: {
       include: ["lit/directives/repeat.js"],
@@ -31,7 +35,6 @@ export default defineConfig(() => {
       outDir: path.resolve(here, "../dist/control-ui"),
       emptyOutDir: true,
       sourcemap: true,
-      // Keep CI/onboard logs clean; current control UI chunking is intentionally above 500 kB.
       chunkSizeWarningLimit: 1024,
     },
     server: {

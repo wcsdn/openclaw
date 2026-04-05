@@ -1,47 +1,20 @@
-import { createRequire } from "node:module";
+// Browser-compatible version - removed node:module dependency
 
 declare const __OPENCLAW_VERSION__: string | undefined;
 const CORE_PACKAGE_NAME = "openclaw";
 
-const PACKAGE_JSON_CANDIDATES = [
-  "../package.json",
-  "../../package.json",
-  "../../../package.json",
-  "./package.json",
-] as const;
+export function readVersionFromPackageJsonForModuleUrl(moduleUrl: string): string | null {
+  // Browser build: return null, rely on injected version
+  return null;
+}
 
-const BUILD_INFO_CANDIDATES = [
-  "../build-info.json",
-  "../../build-info.json",
-  "./build-info.json",
-] as const;
+export function readVersionFromBuildInfoForModuleUrl(moduleUrl: string): string | null {
+  // Browser build: return null, rely on injected version
+  return null;
+}
 
-function readVersionFromJsonCandidates(
-  moduleUrl: string,
-  candidates: readonly string[],
-  opts: { requirePackageName?: boolean } = {},
-): string | null {
-  try {
-    const require = createRequire(moduleUrl);
-    for (const candidate of candidates) {
-      try {
-        const parsed = require(candidate) as { name?: string; version?: string };
-        const version = parsed.version?.trim();
-        if (!version) {
-          continue;
-        }
-        if (opts.requirePackageName && parsed.name !== CORE_PACKAGE_NAME) {
-          continue;
-        }
-        return version;
-      } catch {
-        // ignore missing or unreadable candidate
-      }
-    }
-    return null;
-  } catch {
-    return null;
-  }
+export function resolveVersionFromModuleUrl(moduleUrl: string): string | null {
+  return null;
 }
 
 function firstNonEmpty(...values: Array<string | undefined>): string | undefined {
@@ -54,23 +27,6 @@ function firstNonEmpty(...values: Array<string | undefined>): string | undefined
   return undefined;
 }
 
-export function readVersionFromPackageJsonForModuleUrl(moduleUrl: string): string | null {
-  return readVersionFromJsonCandidates(moduleUrl, PACKAGE_JSON_CANDIDATES, {
-    requirePackageName: true,
-  });
-}
-
-export function readVersionFromBuildInfoForModuleUrl(moduleUrl: string): string | null {
-  return readVersionFromJsonCandidates(moduleUrl, BUILD_INFO_CANDIDATES);
-}
-
-export function resolveVersionFromModuleUrl(moduleUrl: string): string | null {
-  return (
-    readVersionFromPackageJsonForModuleUrl(moduleUrl) ||
-    readVersionFromBuildInfoForModuleUrl(moduleUrl)
-  );
-}
-
 export function resolveBinaryVersion(params: {
   moduleUrl: string;
   injectedVersion?: string;
@@ -79,7 +35,6 @@ export function resolveBinaryVersion(params: {
 }): string {
   return (
     firstNonEmpty(params.injectedVersion) ||
-    resolveVersionFromModuleUrl(params.moduleUrl) ||
     firstNonEmpty(params.bundledVersion) ||
     params.fallback ||
     "0.0.0"
@@ -95,8 +50,6 @@ type RuntimeVersionPreference = "env-first" | "runtime-first";
 
 export function resolveUsableRuntimeVersion(version: string | undefined): string | undefined {
   const trimmed = version?.trim();
-  // "0.0.0" is the resolver's hard fallback when module metadata cannot be read.
-  // Prefer explicit service/package markers in that edge case.
   if (!trimmed || trimmed === "0.0.0") {
     return undefined;
   }
@@ -123,7 +76,7 @@ function resolveVersionFromRuntimeSources(params: {
 }
 
 export function resolveRuntimeServiceVersion(
-  env: RuntimeVersionEnv = process.env as RuntimeVersionEnv,
+  env: RuntimeVersionEnv = typeof process !== 'undefined' ? (process.env as RuntimeVersionEnv) : {},
   fallback = RUNTIME_SERVICE_VERSION_FALLBACK,
 ): string {
   return resolveVersionFromRuntimeSources({
@@ -135,22 +88,21 @@ export function resolveRuntimeServiceVersion(
 }
 
 export function resolveCompatibilityHostVersion(
-  env: RuntimeVersionEnv = process.env as RuntimeVersionEnv,
+  env: RuntimeVersionEnv = typeof process !== 'undefined' ? (process.env as RuntimeVersionEnv) : {},
   fallback = RUNTIME_SERVICE_VERSION_FALLBACK,
 ): string {
+  const isProcessEnv = typeof process !== 'undefined' && env === (process.env as RuntimeVersionEnv);
   return resolveVersionFromRuntimeSources({
     env,
     runtimeVersion: resolveUsableRuntimeVersion(VERSION),
     fallback,
-    preference: env === (process.env as RuntimeVersionEnv) ? "runtime-first" : "env-first",
+    preference: isProcessEnv ? "runtime-first" : "env-first",
   });
 }
 
 // Single source of truth for the current OpenClaw version.
-// - Embedded/bundled builds: injected define or env var.
-// - Dev/npm builds: package.json.
 export const VERSION = resolveBinaryVersion({
-  moduleUrl: import.meta.url,
+  moduleUrl: typeof import.meta !== 'undefined' ? import.meta.url : '',
   injectedVersion: typeof __OPENCLAW_VERSION__ === "string" ? __OPENCLAW_VERSION__ : undefined,
-  bundledVersion: process.env.OPENCLAW_BUNDLED_VERSION,
+  bundledVersion: typeof process !== 'undefined' ? process.env?.OPENCLAW_BUNDLED_VERSION : undefined,
 });

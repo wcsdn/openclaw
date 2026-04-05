@@ -1,0 +1,16 @@
+--- a/ui/vite.config.ts
++++ b/ui/vite.config.ts
+@@ -18,6 +18,13 @@ export default defineConfig(() => {
+   const base = envBase ? normalizeBase(envBase) : "./";
+   return {
+     base,
++    define: {
++      // Fix: Inject version as constant to avoid node:module in browser
++      '__OPENCLAW_VERSION__': JSON.stringify('2026.4.2'),
++      'process.env.OPENCLAW_BUNDLED_VERSION': JSON.stringify('2026.4.2'),
++      'process.env': JSON.stringify({}),
++      'import.meta.url': JSON.stringify(''),
++    },
+     publicDir: path.resolve(here, "public"),
+     optimizeDeps: {
+       include: ["lit/directives/repeat.js"],
